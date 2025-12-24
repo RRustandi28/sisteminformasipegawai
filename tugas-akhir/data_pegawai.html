@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Data Pegawai</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            background: #f2f2f2;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff8a65, #ffb74d);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            background: #ffffff;
+            width: 92%;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 15px 20px 25px;
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #ff8a65;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 3px;
+            margin-bottom: 1em;
+        }
+        
+        .hapus {
+            background: #e53935;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+        
+        th {
+            background: #ffe0c2;
+        }
+        
+        #popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        #box {
+            background: white;
+            width: 300px;
+            margin: 15% auto;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            margin-bottom: 6px;
+            padding: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Data Pegawai</h1>
+    </div>
+
+    <div class="container">
+        <button onclick="buka()">+ Pegawai</button>
+        <a href="home.html">
+            <button>Kembali</button>
+        </a>
+
+        <table id="tabel">
+            <tr>
+                <th>ID Pegawai</th>
+                <th>Nama</th>
+                <th>Divisi</th>
+                <th>Penempatan</th>
+                <th>Level</th>
+                <th>Aksi</th>
+            </tr>
+            <tr>
+                <td>202343501488</td>
+                <td>Feralya Salsabila</td>
+                <td>Logistik</td>
+                <td>Kantor Pusat</td>
+                <td>Manager</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>202342501508</td>
+                <td>Rifki Rustandi</td>
+                <td>Logistik</td>
+                <td>Kantor Pusat</td>
+                <td>Asisten Manager</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>202343501766</td>
+                <td>Fanny Ramandasari</td>
+                <td>Admin</td>
+                <td>Kantor Pusat</td>
+                <td>Admin</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>202343501590</td>
+                <td>Birran Adeka</td>
+                <td>Gudang</td>
+                <td>Kantor Cabang</td>
+                <td>SPV</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>202343501722</td>
+                <td>M Taufik Biyan Pahrizal</td>
+                <td>Gudang</td>
+                <td>Kantor Cabang</td>
+                <td>SPV</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+            <tr>
+                <td>202343501445</td>
+                <td>Putera Kurnia Sandi</td>
+                <td>Gudang</td>
+                <td>Kantor Cabang</td>
+                <td>SPV</td>
+                <td>
+                    <button onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+
+        </table>
+    </div>
+
+    <div id="popup">
+        <div id="box">
+            <h3 id="judul">Tambah Pegawai</h3>
+            <input id="id" placeholder="ID Pegawai">
+            <input id="nama" placeholder="Nama">
+
+            <select id="divisi">
+            <option value="">-- Pilih Divisi --</option>
+            <option value="Logistik">Logistik</option>
+            <option value="Admin">Admin</option>
+            <option value="Gudang">Gudang</option>
+        </select>
+
+            <input id="tempat" placeholder="Penempatan">
+            <input id="level" placeholder="Level">
+            <button onclick="simpan()">Simpan</button>
+            <button onclick="tutup()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        let baris = null;
+        let mode = "tambah";
+
+        function buka() {
+            mode = "tambah";
+            judul.innerHTML = "Tambah Pegawai";
+            id.value = "";
+            nama.value = "";
+            divisi.value = "";
+            tempat.value = "";
+            level.value = "";
+            popup.style.display = "block";
+        }
+
+        function edit(btn) {
+            mode = "edit";
+            judul.innerHTML = "Edit Pegawai";
+            baris = btn.parentElement.parentElement;
+            id.value = baris.cells[0].innerHTML;
+            nama.value = baris.cells[1].innerHTML;
+            divisi.value = baris.cells[2].innerHTML;
+            tempat.value = baris.cells[3].innerHTML;
+            level.value = baris.cells[4].innerHTML;
+            popup.style.display = "block";
+        }
+
+        function simpan() {
+            if (mode === "tambah") {
+                let tabel = document.getElementById("tabel");
+                let row = tabel.insertRow();
+
+                row.innerHTML = `
+            <td>${id.value}</td>
+            <td>${nama.value}</td>
+            <td>${divisi.value}</td>
+            <td>${tempat.value}</td>
+            <td>${level.value}</td>
+            <td>
+                <button onclick="edit(this)">Edit</button>
+                <button class="hapus" onclick="hapus(this)">Hapus</button>
+            </td>
+        `;
+            } else {
+                baris.cells[0].innerHTML = id.value;
+                baris.cells[1].innerHTML = nama.value;
+                baris.cells[2].innerHTML = divisi.value;
+                baris.cells[3].innerHTML = tempat.value;
+                baris.cells[4].innerHTML = level.value;
+            }
+            tutup();
+        }
+
+        function tutup() {
+            popup.style.display = "none";
+        }
+
+        function hapus(btn) {
+            if (confirm("Yakin hapus data ini?")) {
+                btn.parentElement.parentElement.remove();
+            }
+        }
+    </script>
+
+</body>
+
+</html>

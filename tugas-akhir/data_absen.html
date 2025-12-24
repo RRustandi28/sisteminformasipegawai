@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Data Absensi Pegawai</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            background: #f2f2f2;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff8a65, #ffb74d);
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .container {
+            background: #fff;
+            width: 92%;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        
+        .btn {
+            background: #ff8a65;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .btn.kembali {
+            background: #9e9e9e;
+        }
+        
+        .btn.hapus {
+            background: #f44336;
+        }
+        
+        .btn.edit {
+            background: #ffb74d;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #999;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        th {
+            background: #ffe0c2;
+        }
+        
+        .aksi {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .hadir {
+            background: #c8e6c9;
+            font-weight: bold;
+        }
+        
+        .izin {
+            background: #fff9c4;
+            font-weight: bold;
+        }
+        
+        .alpha {
+            background: #ffcdd2;
+            font-weight: bold;
+        }
+        
+        #popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .popup-box {
+            background: #fff;
+            width: 500px;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        
+        .form-group {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        label {
+            width: 150px;
+        }
+        
+        input,
+        select {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">Data Absensi Pegawai</div>
+
+    <div class="container">
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <button class="btn" onclick="buka()">+ Tambah Absen</button>
+            <button class="btn kembali" onclick="kembaliHome()">Kembali</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Pegawai</th>
+                    <th>Nama</th>
+                    <th>Divisi</th>
+                    <th>Penempatan</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tabel"></tbody>
+        </table>
+    </div>
+
+    <!-- POPUP -->
+    <div id="popup">
+        <div class="popup-box">
+            <h3 style="text-align:center">Input Absensi Pegawai</h3>
+
+            <div class="form-group">
+                <label>ID Pegawai</label>
+                <input id="idPegawai">
+            </div>
+
+            <div class="form-group">
+                <label>Nama</label>
+                <input id="nama">
+            </div>
+
+            <div class="form-group">
+                <label>Divisi</label>
+                <select id="divisi">
+        <option value="">-- Pilih Divisi --</option>
+        <option>Manager</option>
+        <option>Asisten Manager</option>
+        <option>Admin</option>
+        <option>SPV</option>
+    </select>
+            </div>
+
+            <div class="form-group">
+                <label>Penempatan</label>
+                <input id="penempatan">
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="tanggal">
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select id="status">
+        <option>Hadir</option>
+        <option>Izin</option>
+        <option>Alpha</option>
+    </select>
+            </div>
+
+            <div class="form-group">
+                <label>Keterangan</label>
+                <input id="keterangan">
+            </div>
+
+            <div style="text-align:center;margin-top:15px">
+                <button class="btn" onclick="tambah()">Simpan</button>
+                <button class="btn kembali" onclick="tutup()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let barisEdit = null;
+
+        function buka() {
+            document.getElementById("popup").style.display = "flex";
+        }
+
+        function tutup() {
+            document.getElementById("popup").style.display = "none";
+        }
+
+        function kembaliHome() {
+            window.location.href = "home.html";
+        }
+
+        function tambah() {
+            let tabel = document.getElementById("tabel");
+
+            let idPegawai = document.getElementById("idPegawai").value;
+            let namaPegawai = document.getElementById("nama").value;
+            let divisiPeg = document.getElementById("divisi").value;
+            let penempatanP = document.getElementById("penempatan").value;
+            let tanggalP = document.getElementById("tanggal").value;
+            let statusP = document.getElementById("status").value;
+            let ketP = document.getElementById("keterangan").value;
+
+            if (idPegawai == "" || namaPegawai == "" || divisiPeg == "") {
+                alert("ID, Nama, dan Divisi wajib diisi!");
+                return;
+            }
+
+            if (barisEdit) {
+                barisEdit.cells[0].innerHTML = idPegawai;
+                barisEdit.cells[1].innerHTML = namaPegawai;
+                barisEdit.cells[2].innerHTML = divisiPeg;
+                barisEdit.cells[3].innerHTML = penempatanP;
+                barisEdit.cells[4].innerHTML = tanggalP;
+                barisEdit.cells[5].innerHTML = statusP;
+                barisEdit.cells[6].innerHTML = ketP;
+                barisEdit.cells[5].className = statusP.toLowerCase();
+                barisEdit = null;
+            } else {
+                let row = tabel.insertRow();
+                row.insertCell(0).innerHTML = idPegawai;
+                row.insertCell(1).innerHTML = namaPegawai;
+                row.insertCell(2).innerHTML = divisiPeg;
+                row.insertCell(3).innerHTML = penempatanP;
+                row.insertCell(4).innerHTML = tanggalP;
+                row.insertCell(5).innerHTML = statusP;
+                row.insertCell(6).innerHTML = ketP;
+                row.insertCell(7).innerHTML =
+                    `<div class="aksi">
+            <button class="btn edit" onclick="edit(this)">Edit</button>
+            <button class="btn hapus" onclick="hapus(this)">Hapus</button>
+        </div>`;
+                row.cells[5].className = statusP.toLowerCase();
+            }
+
+            tutup();
+            bersih();
+        }
+
+        function edit(btn) {
+            barisEdit = btn.parentNode.parentNode.parentNode;
+            idPegawai.value = barisEdit.cells[0].innerHTML;
+            nama.value = barisEdit.cells[1].innerHTML;
+            divisi.value = barisEdit.cells[2].innerHTML;
+            penempatan.value = barisEdit.cells[3].innerHTML;
+            tanggal.value = barisEdit.cells[4].innerHTML;
+            status.value = barisEdit.cells[5].innerHTML;
+            keterangan.value = barisEdit.cells[6].innerHTML;
+            buka();
+        }
+
+        function hapus(btn) {
+            if (confirm("Yakin ingin menghapus data ini?")) {
+                btn.parentNode.parentNode.parentNode.remove();
+            }
+        }
+
+        function bersih() {
+            idPegawai.value = "";
+            nama.value = "";
+            divisi.value = "";
+            penempatan.value = "";
+            tanggal.value = "";
+            status.value = "Hadir";
+            keterangan.value = "";
+        }
+    </script>
+
+</body>
+
+</html>

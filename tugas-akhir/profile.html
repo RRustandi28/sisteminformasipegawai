@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Profile | Slider Foto</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: sans-serif;
+            background: #f4f6f8;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 60px auto;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+        /* ===== SLIDER ===== */
+        
+        .slider {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 15px;
+        }
+        
+        .slides {
+            display: flex;
+            flex-wrap: nowrap;
+            height: 100%;
+            transition: transform 0.6s ease;
+        }
+        
+        .slide {
+            flex: 0 0 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* ===== CAPTION ===== */
+        
+        .slide figcaption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient( to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+            color: white;
+            padding: 20px;
+            text-align: left;
+        }
+        
+        .slide figcaption h3 {
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+        
+        .slide figcaption p {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        /* ===== BUTTON ===== */
+        
+        .btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 20px;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        
+        .btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        
+        .prev {
+            left: 15px;
+        }
+        
+        .next {
+            right: 15px;
+        }
+        /* ===== BACK BUTTON ===== */
+        
+        .back {
+            margin-top: 30px;
+            display: inline-block;
+            text-decoration: none;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="container">
+        <h1>Profile Saya</h1>
+
+        <section class="slider">
+            <section class="slides" id="slides">
+
+                <figure class="slide">
+                    <img src="img/ft1.jpg" alt="">
+                    <figcaption>
+                        <h3>Kegiatan Lapangan</h3>
+                        <p>Dokumentasi aktivitas operasional dan pengawasan lapangan.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="slide">
+                    <img src="img/ft2.jpg" alt="">
+                    <figcaption>
+                        <h3>Kegiatan Lapangan</h3>
+                        <p>Koordinasi tim untuk perencanaan dan evaluasi proyek.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="slide">
+                    <img src="img/ft3.jpeg" alt="">
+                    <figcaption>
+                        <h3>Kegiatan Lapangan</h3>
+                        <p>Evaluasi hasil pengawasan operasional.</p>
+                    </figcaption>
+                </figure>
+
+            </section>
+
+            <button class="btn prev" onclick="prev()">❮</button>
+            <button class="btn next" onclick="next()">❯</button>
+        </section>
+
+        <a href="home.html" class="back">← Kembali</a>
+    </section>
+
+    <script>
+        let index = 0;
+        const slides = document.getElementById("slides");
+        const total = slides.children.length;
+
+        function showSlide() {
+            slides.style.transform = `translateX(-${index * 100}%)`;
+        }
+
+        function next() {
+            index = (index + 1) % total;
+            showSlide();
+        }
+
+        function prev() {
+            index = (index - 1 + total) % total;
+            showSlide();
+        }
+
+        // Auto slide
+        setInterval(next, 4000);
+    </script>
+
+</body>
+
+</html>

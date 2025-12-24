@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Data Cuti Pegawai</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            background: #f2f2f2;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff8a65, #ffb74d);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            background: #fff;
+            width: 92%;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #ff8a65;
+            color: white;
+            border: none;
+            padding: 7px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        
+        .btn {
+            background: #ff8a65;
+            color: white;
+            padding: 7px 16px;
+            border-radius: 3px;
+            text-decoration: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+        
+        th {
+            background: #ffe0c2;
+        }
+        
+        .edit {
+            background: #ffb74d;
+        }
+        
+        .hapus {
+            background: #ff4d4d;
+        }
+        
+        .hapus:hover {
+            background: #cc0000;
+        }
+        
+        #popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #box {
+            background: white;
+            width: 380px;
+            max-height: 90vh;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-y: auto;
+        }
+        
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            margin: 6px 0 12px;
+            padding: 7px;
+        }
+        
+        .btn-group {
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Data Cuti Pegawai</h1>
+    </div>
+
+    <div class="container">
+        <button onclick="bukaTambah()">+ Pegawai</button>
+        <a href="home.html" class="btn">Kembali</a>
+
+        <table id="tabel">
+            <tr>
+                <th>ID Pegawai</th>
+                <th>Nama</th>
+                <th>Divisi</th>
+                <th>Start Cuti</th>
+                <th>End Cuti</th>
+                <th>Jenis Cuti</th>
+                <th>Alasan</th>
+                <th>Aksi</th>
+            </tr>
+
+            <tr>
+                <td>202343501488</td>
+                <td>Feralya Salsabila</td>
+                <td>Manager</td>
+                <td>25-12-2025</td>
+                <td>28-12-2025</td>
+                <td>Cuti Tahunan</td>
+                <td>-</td>
+                <td>
+                    <button class="edit" onclick="edit(this)">Edit</button>
+                    <button class="hapus" onclick="hapus(this)">Hapus</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="popup">
+        <div id="box">
+            <h3 id="judul">Tambah Cuti Pegawai</h3>
+
+            <label>ID Pegawai</label>
+            <input id="id">
+
+            <label>Nama Pegawai</label>
+            <input id="nama">
+
+            <label>Divisi</label>
+            <select id="divisi">
+<option>Manager</option>
+<option>Asisten Manager</option>
+<option>Admin</option>
+<option>SPV</option>
+</select>
+
+            <label>Start Cuti</label>
+            <input type="date" id="start">
+
+            <label>End Cuti</label>
+            <input type="date" id="end">
+
+            <label>Jenis Cuti</label>
+            <select id="jenis">
+<option>Cuti Tahunan</option>
+<option>Izin Sakit</option>
+<option>Block Leave</option>
+</select>
+
+            <label>Alasan Cuti</label>
+            <input id="alasan">
+
+            <div class="btn-group">
+                <button onclick="simpan()">Simpan</button>
+                <button onclick="tutup()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowEdit = null;
+
+        function bukaTambah() {
+            rowEdit = null;
+            judul.innerText = "Tambah Cuti Pegawai";
+            popup.style.display = "flex";
+
+            id.value = "";
+            nama.value = "";
+            divisi.value = "Manager";
+            start.value = "";
+            end.value = "";
+            jenis.value = "Cuti Tahunan";
+            alasan.value = "";
+        }
+
+        function edit(btn) {
+            rowEdit = btn.parentNode.parentNode;
+            judul.innerText = "Edit Cuti Pegawai";
+            popup.style.display = "flex";
+
+            id.value = rowEdit.cells[0].innerHTML;
+            nama.value = rowEdit.cells[1].innerHTML;
+            divisi.value = rowEdit.cells[2].innerHTML;
+            start.value = rowEdit.cells[3].innerHTML;
+            end.value = rowEdit.cells[4].innerHTML;
+            jenis.value = rowEdit.cells[5].innerHTML;
+            alasan.value = rowEdit.cells[6].innerHTML;
+        }
+
+        function simpan() {
+            if (rowEdit === null) {
+                let t = tabel.insertRow(-1);
+                t.insertCell(0).innerHTML = id.value;
+                t.insertCell(1).innerHTML = nama.value;
+                t.insertCell(2).innerHTML = divisi.value;
+                t.insertCell(3).innerHTML = start.value;
+                t.insertCell(4).innerHTML = end.value;
+                t.insertCell(5).innerHTML = jenis.value;
+                t.insertCell(6).innerHTML = alasan.value;
+                t.insertCell(7).innerHTML =
+                    '<button class="edit" onclick="edit(this)">Edit</button> ' +
+                    '<button class="hapus" onclick="hapus(this)">Hapus</button>';
+            } else {
+                rowEdit.cells[0].innerHTML = id.value;
+                rowEdit.cells[1].innerHTML = nama.value;
+                rowEdit.cells[2].innerHTML = divisi.value;
+                rowEdit.cells[3].innerHTML = start.value;
+                rowEdit.cells[4].innerHTML = end.value;
+                rowEdit.cells[5].innerHTML = jenis.value;
+                rowEdit.cells[6].innerHTML = alasan.value;
+            }
+            tutup();
+        }
+
+        function hapus(btn) {
+            btn.parentNode.parentNode.remove();
+        }
+
+        function tutup() {
+            popup.style.display = "none";
+        }
+    </script>
+
+</body>
+
+</html>

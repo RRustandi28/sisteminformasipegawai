@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tambah Absensi Pegawai</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Times New Roman", serif;
+	margin: 0;
+    background: #f2f2f2
+}
+
+.header {
+    background: linear-gradient(to right, #ff8a65, #ffb74d);
+    color: white;
+    text-align: center;
+    padding: 25px;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.form-container {
+    background: #f2f2f2;
+    width: 500px;
+    margin: 40px auto;
+    padding: 20px 25px;
+    border-radius: 4px;
+}
+
+.form-container h3 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.form-group label {
+    width: 140px;
+    font-size: 15px;
+}
+
+.form-group input,
+.form-group select {
+    flex: 1;
+    padding: 6px;
+    border: none;
+    background: #e0e0e0;
+    font-size: 14px;
+}
+
+.btn {
+    padding: 6px 16px;
+    border: none;
+    background: #ff8a65;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 3px;
+    margin-right: 6px;
+}
+
+.btn.secondary {
+    background: #999;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    Form Tambah Absensi Pegawai
+</div>
+
+<div class="form-container">
+    <h3>Input Data Absensi</h3>
+
+    <form id="formAbsen">
+        <div class="form-group">
+            <label>ID Pegawai</label>
+            <input type="text" id="id" required>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Pegawai</label>
+            <input type="text" id="nama" required>
+        </div>
+
+        <div class="form-group">
+            <label>Divisi</label>
+            <input type="text" id="divisi" required>
+        </div>
+
+        <div class="form-group">
+            <label>Penempatan</label>
+            <input type="text" id="penempatan" required>
+        </div>
+
+        <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" id="tanggal" required>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select id="status" required>
+                <option value="">-- Pilih --</option>
+                <option>Hadir</option>
+                <option>Izin</option>
+                <option>Alpha</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Keterangan</label>
+            <input type="text" id="keterangan">
+        </div>
+
+        <div style="text-align:center; margin-top:15px;">
+            <button type="submit" class="btn">Simpan</button>
+            <a href="DataAbsen.html" class="btn secondary" style="text-decoration:none;">Batal</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById("formAbsen").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let data = {
+        id: document.getElementById("id").value,
+        nama: document.getElementById("nama").value,
+        divisi: document.getElementById("divisi").value,
+        penempatan: document.getElementById("penempatan").value,
+        tanggal: document.getElementById("tanggal").value,
+        status: document.getElementById("status").value,
+        keterangan: document.getElementById("keterangan").value
+    };
+
+    let absen = JSON.parse(localStorage.getItem("absen")) || [];
+    absen.push(data);
+    localStorage.setItem("absen", JSON.stringify(absen));
+
+    alert("Data absensi berhasil disimpan!");
+    window.location.href = "DataAbsen.html";
+});
+</script>
+
+</body>
+</html>

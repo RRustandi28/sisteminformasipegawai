@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Data Gaji Pegawai</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f4f4;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff8a65, #ffb74d);
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 4em;
+        }
+        
+        .header h1 {
+            color: #fff;
+            font-size: 34px;
+        }
+        
+        .container {
+            width: 92%;
+            margin: -70px auto 40px;
+            background: #fff;
+            padding: 40px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        a {
+            text-decoration: none;
+            background: #ff7f50;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            background: #fde2c4;
+        }
+        /* ===== MODAL ===== */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal-content {
+            width: 35%;
+            margin: 8% auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        
+        .modal-content h3 {
+            text-align: center;
+        }
+        
+        .modal-content input,
+        .modal-content select,
+        .modal-content button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+        }
+        
+        .modal-content button {
+            background: #ff7f50;
+        }
+        
+        .modal-content button {
+            color: white;
+        }
+        
+        .modal-content .close-btn {
+            color: white;
+        }
+        
+        .modal-content button {
+            border: none;
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .modal-content button:focus,
+        .modal-content button:active {
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .modal-content .close-btn {
+            background: #9e9e9e;
+            border: none;
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .btn {
+            background: #ff8a65;
+            color: white;
+            border: none;
+            padding: 7px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        
+        .btn.kembali {
+            text-decoration: none;
+            background: #ff7f50;
+            color: #fff;
+            padding: 11.5px 17px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Data Gaji Pegawai</h1>
+    </div>
+
+    <div class="container">
+        <a href="#" id="btnPopup">+ Tambah Pegawai</a>
+        <a href="home.html" class="btn kembali">Kembali</a>
+
+        <!-- ===== TABEL KOSONG ===== -->
+        <table id="tabelGaji">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>ID Pegawai</th>
+                    <th>Nama</th>
+                    <th>Jabatan</th>
+                    <th>Gaji Pokok</th>
+                    <th>Tunjangan</th>
+                    <th>Total Gaji</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- ===== MODAL INPUT ===== -->
+    <div id="popupGaji" class="modal">
+        <div class="modal-content">
+            <h3>Input Gaji Pegawai</h3>
+
+            <form id="formGaji">
+                <label>Nama</label>
+                <input type="text" id="nama" placeholder="Nama" required>
+
+                <label>Jabatan</label>
+                <select id="jabatan" required>
+<option value="" >-- Pilih Jabatan --</option>
+<option value="manager">Manager</option>
+<option value="asisten">Asisten Manager</option>
+<option value="admin">Admin</option>
+<option value="spv">SPV</option>
+</select>
+
+                <label>Gaji Pokok</label>
+                <input type="number" id="gaji" placeholder="Gaji Pokok" readonly>
+
+                <label>Tunjangan</label>
+                <input type="number" id="tunjangan" placeholder="Tunjangan" readonly>
+
+                <button type="submit">Simpan Data</button>
+                <button type="button" id="btnClose" class="close-btn">Batal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        let editIndex = null;
+        const dataPegawai = [];
+        const popup = document.getElementById("popupGaji");
+
+        const btnPopup = document.getElementById("btnPopup");
+        const btnClose = document.getElementById("btnClose");
+        const form = document.getElementById("formGaji");
+        const nama = document.getElementById("nama");
+        const jabatan = document.getElementById("jabatan");
+        const gaji = document.getElementById("gaji");
+        const tunjangan = document.getElementById("tunjangan");
+
+        btnPopup.onclick = () => popup.style.display = "block";
+        btnClose.onclick = () => {
+            popup.style.display = "none";
+            form.reset();
+            gaji.value = "";
+            tunjangan.value = "";
+        };
+
+        const daftarGaji = {
+            manager: {
+                gaji: 8000000,
+                tunjangan: 3000000
+            },
+            asisten: {
+                gaji: 6000000,
+                tunjangan: 2000000
+            },
+            spv: {
+                gaji: 5000000,
+                tunjangan: 1500000
+            },
+            admin: {
+                gaji: 4000000,
+                tunjangan: 1000000
+            }
+        };
+
+        jabatan.addEventListener("change", function() {
+            const data = daftarGaji[this.value];
+            if (data) {
+                gaji.value = data.gaji;
+                tunjangan.value = data.tunjangan;
+            } else {
+                gaji.value = "";
+                tunjangan.value = "";
+            }
+        });
+
+        function formatRupiah(angka) {
+            return "Rp " + angka.toLocaleString("id-ID");
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector("#tabelGaji tbody");
+            tbody.innerHTML = "";
+
+            dataPegawai.forEach((p, i) => {
+                tbody.innerHTML += `
+<tr>
+<td>${i + 1}</td>
+<td>2023${1000 + i}</td>
+<td>${p.nama}</td>
+<td>${p.jabatan}</td>
+<td>${formatRupiah(p.gaji)}</td>
+<td>${formatRupiah(p.tunjangan)}</td>
+<td>${formatRupiah(p.gaji + p.tunjangan)}</td>
+<td>
+<button class="btn" onclick="editData(${i})">Edit</button>
+<button class="btn" style="background:#e53935" onclick="hapusData(${i})">    Hapus</button>
+</td>
+</tr>`;
+            });
+        }
+
+        function editData(index) {
+            const p = dataPegawai[index];
+
+            nama.value = p.nama;
+            jabatan.value = p.jabatan.toLowerCase().includes("manager") ? "manager" :
+                p.jabatan.toLowerCase().includes("asisten") ? "asisten" :
+                p.jabatan.toLowerCase().includes("spv") ? "spv" : "admin";
+
+            gaji.value = p.gaji;
+            tunjangan.value = p.tunjangan;
+
+            editIndex = index;
+            popup.style.display = "block";
+        }
+
+        function hapusData(index) {
+            if (confirm("Yakin ingin menghapus data ini?")) {
+                dataPegawai.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const data = {
+                nama: nama.value,
+                jabatan: jabatan.options[jabatan.selectedIndex].text,
+                gaji: Number(gaji.value),
+                tunjangan: Number(tunjangan.value)
+            };
+
+            if (editIndex === null) {
+                dataPegawai.push(data);
+            } else {
+                dataPegawai[editIndex] = data;
+                editIndex = null;
+            }
+
+            renderTable();
+            form.reset();
+            popup.style.display = "none";
+        });
+    </script>
+
+</body>
+
+</html>

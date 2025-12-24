@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bagan Struktur Perusahaan Logistik dengan Data Pegawai</title>
+    <style>
+        .header {
+            background: linear-gradient(to right, #ff8a65, #ffb74d);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 2em;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+            gap: 40px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 45%;
+            text-align: center;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            max-width: 400px;
+        }
+        
+        .form-container.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+        
+        .org-chart {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .org-chart.full-width {
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        h1,
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        select,
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        
+        select:focus,
+        input[type="text"]:focus {
+            border-color: #4ecdc4;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cancel-btn {
+            background: #ccc;
+            margin-top: 10px;
+        }
+        
+        .cancel-btn:hover {
+            background: #bbb;
+        }
+        
+        .org-chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .level {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .box {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            width: 240px;
+            height: 160px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .line {
+            width: 6px;
+            height: 40px;
+            background: linear-gradient(to bottom, #ff6b6b, #4ecdc4);
+            margin: 0 auto;
+            border-radius: 3px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .spv-level {
+            display: flex;
+            justify-content: space-around;
+            gap: 30px;
+            width: 100%;
+            max-width: 700px;
+        }
+        
+        .icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+        
+        .employee-info {
+            font-size: 12px;
+            margin-top: 10px;
+            line-height: 1.4;
+            min-height: 32px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Bagan Struktur Perusahaan Logistik dengan Data Pegawai</h1>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="container" id="mainContainer">
+        <!-- Form Input (Modal) -->
+        <div class="form-container" id="formContainer">
+            <h2>Input Data Pegawai</h2>
+            <form id="employeeForm">
+                <div class="form-group">
+                    <label for="position">Posisi:</label>
+                    <select id="position" name="position" required>
+                        <option value="">Pilih Posisi</option>
+                        <option value="manager">Manager</option>
+                        <option value="asisten">Asisten Manager</option>
+                        <option value="admin">Admin</option>
+                        <option value="spv1">SPV 1</option>
+                        <option value="spv2">SPV 2</option>
+                        <option value="spv3">SPV 3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nama">Nama Pegawai:</label>
+                    <input type="text" id="nama" name="nama" required>
+                </div>
+                <div class="form-group">
+                    <label for="id">ID Pegawai:</label>
+                    <input type="text" id="id" name="id" required>
+                </div>
+                <button type="submit">Update Bagan</button>
+                <button type="button" class="cancel-btn" id="cancelBtn">Batal</button>
+            </form>
+        </div>
+
+        <div class="org-chart" id="orgChart">
+            <h2>Bagan Struktur</h2>
+            <div class="org-chart-container">
+                <div class="level">
+                    <div class="box" id="manager" data-position="manager">
+                        <div class="icon">👨‍💼</div>
+                        <div>Manager</div>
+                        <div class="employee-info" id="manager-info">Nama: -<br>ID: -</div>
+                    </div>
+                </div>
+                <div class="line"></div>
+                <div class="level">
+                    <div class="box" id="asisten" data-position="asisten">
+                        <div class="icon">👨‍💻</div>
+                        <div>Asisten Manager</div>
+                        <div class="employee-info" id="asisten-info">Nama: -<br>ID: -</div>
+                    </div>
+                </div>
+                <div class="line"></div>
+                <div class="level">
+                    <div class="box" id="admin" data-position="admin">
+                        <div class="icon">📋</div>
+                        <div>Admin</div>
+                        <div class="employee-info" id="admin-info">Nama: -<br>ID: -</div>
+                    </div>
+                </div>
+                <div class="level spv-level">
+                    <div class="box" id="spv1" data-position="spv1">
+                        <div class="icon">🚚</div>
+                        <div>SPV 1</div>
+                        <div class="employee-info" id="spv1-info">Nama: -<br>ID: -</div>
+                    </div>
+                    <div class="box" id="spv2" data-position="spv2">
+                        <div class="icon">📦</div>
+                        <div>SPV 2</div>
+                        <div class="employee-info" id="spv2-info">Nama: -<br>ID: -</div>
+                    </div>
+                    <div class="box" id="spv3" data-position="spv3">
+                        <div class="icon">🚛</div>
+                        <div>SPV 3</div>
+                        <div class="employee-info" id="spv3-info">Nama: -<br>ID: -</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- IKUTI INTRUKSI
+	*JIKA INGIN MURNI HTML MAKA TUTUP BAGIAN SCRIPTNYA DAN PADA ID MANAGER,ASMEN,ADMIN,SPV DI HTML KOMEN BAGIAN ATAS LALU BUKA KOMEN PADA BAGIAN BAWAHNYA
+	*JIKA INGIN LEBIH INTERAKTIVE MAKA GUNAKAN SCRIPNYA DAN PADA ID MANAGER,ASMEN,ADMIN,SPV DI HTML KOMEN BAGIAN BAWAH LALU BUKA KOMEN PADA BAGIAN ATASNYA-->
+
+    <script>
+        // ID MENGGUNAKAN ID 4 DIGIT BELAKANG
+        const initialData = {
+            manager: {
+                nama: 'Feralya Salsabila',
+                id: '1488'
+            },
+            asisten: {
+                nama: 'Rifki Rustandi',
+                id: '1508'
+            },
+            admin: {
+                nama: 'Fanny Ramandasari',
+                id: '1766'
+            },
+            spv1: {
+                nama: 'M.Taufik Biyan Pahrizal',
+                id: '1722'
+            },
+            spv2: {
+                nama: 'Birran Adeka',
+                id: '1590'
+            },
+            spv3: {
+                nama: 'Putera Sandi',
+                id: '1445'
+            }
+        };
+
+        // Load data from localStorage or set initial data
+        window.onload = function() {
+            const positions = ['manager', 'asisten', 'admin', 'spv1', 'spv2', 'spv3'];
+            positions.forEach(pos => {
+                let data = JSON.parse(localStorage.getItem(pos));
+                if (!data) {
+                    data = initialData[pos];
+                    localStorage.setItem(pos, JSON.stringify(data));
+                }
+                document.getElementById(pos + '-info').innerHTML = `Nama: ${data.nama}<br>ID: ${data.id}`;
+            });
+
+            // Add click event to boxes
+            document.querySelectorAll('.box').forEach(box => {
+                box.addEventListener('click', function() {
+                    const position = this.getAttribute('data-position');
+                    const data = JSON.parse(localStorage.getItem(position)) || {
+                        nama: '',
+                        id: ''
+                    };
+
+                    // Fill form with current data
+                    document.getElementById('position').value = position;
+                    document.getElementById('nama').value = data.nama;
+                    document.getElementById('id').value = data.id;
+
+                    // Show modal
+                    document.getElementById('overlay').classList.add('show');
+                    document.getElementById('formContainer').classList.add('show');
+                });
+            });
+        };
+
+        // Handle form submission
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const position = document.getElementById('position').value;
+            const nama = document.getElementById('nama').value;
+            const id = document.getElementById('id').value;
+
+            // Save to localStorage
+            localStorage.setItem(position, JSON.stringify({
+                nama,
+                id
+            }));
+
+            // Update the chart
+            document.getElementById(position + '-info').innerHTML = `Nama: ${nama}<br>ID: ${id}`;
+
+            // Hide modal
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('formContainer').classList.remove('show');
+
+            // Reset form
+            this.reset();
+            alert('Data pegawai berhasil diperbarui!');
+        });
+
+        // Handle cancel button
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('formContainer').classList.remove('show');
+            document.getElementById('employeeForm').reset();
+        });
+
+        // Close modal on overlay click
+        document.getElementById('overlay').addEventListener('click', function() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('formContainer').classList.remove('show');
+            document.getElementById('employeeForm').reset();
+        });
+    </script>
+</body>
+
+</html>
